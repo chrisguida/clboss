@@ -152,6 +152,8 @@ private:
 public:
 	/* The providers whose quotations were accepted, in order.  */
 	std::vector<void*> accepted;
+	/* The fee limit each of those was accepted under.  */
+	std::vector<std::int64_t> accepted_max_fee_ppm;
 
 	MockSwapCreation(S::Bus& bus) {
 		using Boss::Msg::AcceptSwapQuotation;
@@ -176,6 +178,7 @@ public:
 			}
 			assert(found);
 			accepted.push_back(q.provider);
+			accepted_max_fee_ppm.push_back(q.max_fee_ppm);
 
 			/* If success, add invoice to set of invoices
 			 * we expect.  */
@@ -695,6 +698,9 @@ Ev::Io<void> test_max_fee() {
 		assert(swapsetups.okay());
 		assert(swapsetups.accepted.size() == 1);
 		assert(swapsetups.accepted[0] == providers[1].get());
+		/* The provider is told the limit, to hold the swap
+		 * it creates to it.  */
+		assert(swapsetups.accepted_max_fee_ppm.back() == 1000);
 		requester.expect_pending(within);
 
 		/* Every quotation above the limit: the swap cannot

@@ -693,7 +693,8 @@ private:
 		auto const& quotation = quotations[quotations.size() - 1];
 		return bus.raise(Msg::AcceptSwapQuotation{
 			amount, address,
-			this, quotation.provider
+			this, quotation.provider,
+			max_fee_ppm
 		});
 	}
 	/* On swap creation.  */

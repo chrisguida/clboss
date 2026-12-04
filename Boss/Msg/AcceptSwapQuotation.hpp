@@ -2,6 +2,7 @@
 #define BOSS_MSG_ACCEPTSWAPQUOTATION_HPP
 
 #include"Ln/Amount.hpp"
+#include<cstdint>
 #include<string>
 
 namespace Boss { namespace Msg {
@@ -24,6 +25,11 @@ struct AcceptSwapQuotation {
 	void* solicitor;
 	/* Identify the module that we want to perform the swap.  */
 	void* provider;
+	/* The most the swap may cost, in parts per million of
+	 * `offchain_amount`; negative for no limit.  The provider
+	 * must not create a swap that costs more, whatever it
+	 * quoted before.  */
+	std::int64_t max_fee_ppm = -1;
 };
 
 }}
