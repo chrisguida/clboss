@@ -14,7 +14,11 @@
 > - On regtest, a Boltz backend at `http://127.0.0.1:9001` is used
 >   when there is one.
 >
-> It reports itself as `0.17.3-blake2b.3`.  It is unofficial and not
+> Updating from `0.17.3-blake2b.3` or earlier: `clboss-swap-max-fee-ppm`
+> is now `clboss-swap-max-provider-fee-ppm`.  `lightningd` does not
+> start with the old name in its config, so rename it there first.
+>
+> It reports itself as `0.17.3-blake2b.4`.  It is unofficial and not
 > audited, and it moves funds on its own: use it at your own risk.
 > Report problems with it at
 > <https://github.com/chrisguida/clboss/issues>, not to upstream.
