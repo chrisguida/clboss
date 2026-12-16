@@ -56,7 +56,8 @@
  *   sibling swap in flight on the same provider, nor a swap with
  *   the same id on another provider;
  * - the preimage is sent only once our own blocks hold the lockup
- *   three deep, and the reveal is recorded before the request;
+ *   as deep as the environment asks, three by default, and the
+ *   reveal is recorded before the request;
  * - a signed claim is rebroadcast each block until our wallet holds
  *   it confirmed, when the swap's row is removed;
  * - a provider that keeps the preimage and refuses to sign gets a
@@ -88,6 +89,7 @@ public:
 	std::string last_asked;
 	std::uint32_t feerate = 1000;
 	bool cooperative = true;
+	std::uint32_t depth = 3;
 
 	MockEnv( bool& broadcast_called_
 	       , Bitcoin::Tx& broadcast_tx_seen_
@@ -100,6 +102,9 @@ public:
 	}
 	bool cooperative_claims() override {
 		return cooperative;
+	}
+	std::uint32_t lockup_confirmations() override {
+		return depth;
 	}
 	Ev::Io<std::string> get_block(std::uint32_t height) override {
 		auto it = blocks.find(height);
@@ -670,8 +675,21 @@ int main() {
 		assert(found);
 		tx.commit();
 
-		/* Two blocks later the lockup is three deep, and the
+		/* Two blocks later the lockup is three deep.  An
+		 * environment that asks for four does not claim yet.  */
+		env.depth = 4;
+		auto handler = Boltz::Detail::ClaimTxHandler::create(
+			signer, db, env, api, provider, random
+		      , "swapA", blockheight + 2, lockup_tx
+		);
+		return handler->run();
+	}).then([&]() {
+		assert(provider.path_seen == "");
+		assert(!broadcast_called);
+
+		/* With the default of three it does, and the
 		 * provider co-signs.  */
+		env.depth = 3;
 		provider.path_seen = "";
 		auto handler = Boltz::Detail::ClaimTxHandler::create(
 			signer, db, env, api, provider, random

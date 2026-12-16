@@ -8,8 +8,9 @@
 >   chain's swap services (`plebswap.com`, `lightningfork.com`) and
 >   hardcoded peers.  A node that does not advertise it is treated as
 >   upstream treats it.
-> - `clboss-swap-providers`, `clboss-swap-selection` and
->   `clboss-swap-max-fee-ppm`, described under Operating below.
+> - `clboss-swap-providers`, `clboss-swap-selection`,
+>   `clboss-swap-max-provider-fee-ppm` and `clboss-swap-claim-depth`,
+>   described under Operating below.
 > - On regtest, a Boltz backend at `http://127.0.0.1:9001` is used
 >   when there is one.
 >
@@ -895,6 +896,20 @@ A negative value sets no limit.
 This option can be set at runtime:
 
     lightning-cli setconfig clboss-swap-max-provider-fee-ppm 30000
+
+### `--clboss-swap-claim-depth=<blocks>`
+
+How many confirmations the lockup transaction of a swap must have in
+this node's own chain before CLBOSS claims it.
+Claiming reveals the preimage, which lets the swap service keep the
+Lightning payment, so the lockup has to be deep enough by then that a
+reorganization does not take it back.
+
+The default is 3.
+A higher value makes each swap take that many more blocks.
+It can be from 1 to 10: a swap whose claim has not started 10 blocks
+before its timeout is left to end at the timeout, with the payment
+failing back to the node.
 
 ### `--clboss-min-nodes-to-process=<number>`
 

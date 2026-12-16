@@ -32,9 +32,9 @@ struct End { };
  * the preimage leaves the node.  The provider's report that it
  * confirmed is not enough: with the preimage it can settle our
  * payment, so the lockup must exist first, and deep enough that
- * a reorganization cannot take it back; the same depth
- * OnchainFundsAnnouncer asks of our own funds.  */
-auto const lockup_confirmations = std::uint32_t(3);
+ * a reorganization cannot take it back.  The depth is
+ * `Boltz::EnvIF::lockup_confirmations`; its default is the
+ * depth OnchainFundsAnnouncer asks of our own funds.  */
 /* A row without a creation height is searched from this far
  * before its timeout, the widest window the setup accepts.  */
 auto const search_floor_blocks = std::uint32_t(288);
@@ -402,6 +402,7 @@ Ev::Io<void> ClaimTxHandler::confirm_lockup() {
 		   ? blockheight + 1 - lockupConfirmedHeight
 		   : std::uint32_t(0)
 		   ;
+	auto lockup_confirmations = env.lockup_confirmations();
 	if (depth < lockup_confirmations) {
 		co_await logd( std::string("Lockup has ")
 			     + std::to_string(depth)

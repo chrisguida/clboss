@@ -31,6 +31,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
   limited it before.  A small swap can cost more than that while
   onchain fees are high, and is then not made.  A negative value sets
   no limit.  It can be changed with `setconfig`.  (#409)
+- `clboss-swap-claim-depth` sets how many confirmations the lockup
+  transaction of a swap must have in the node's own chain before the
+  swap is claimed, from 1 to 10.  The default is 3, the depth until
+  now.
 - `clboss-swap-selection` chooses among the services that quote for a
   swap: `best-rate` takes the lowest fee, `random` any with equal
   chance, and `weighted`, the default and the behavior until now,

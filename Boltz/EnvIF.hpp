@@ -62,6 +62,14 @@ public:
 	virtual
 	bool cooperative_claims() { return true; }
 
+	/** Boltz::EnvIF::lockup_confirmations
+	 *
+	 * @brief how deep the lockup must be in our own
+	 * node's chain before the preimage leaves the node.
+	 */
+	virtual
+	std::uint32_t lockup_confirmations() { return 3; }
+
 	/** Boltz::EnvIF::broadcast_tx
 	 *
 	 * @brief broadcasts the transaction.

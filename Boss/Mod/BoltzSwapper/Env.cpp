@@ -2,6 +2,9 @@
 #include"Boss/Mod/BoltzSwapper/Env.hpp"
 #include"Boss/Mod/Rpc.hpp"
 #include"Boss/Msg/Init.hpp"
+#include"Boss/Msg/ManifestOption.hpp"
+#include"Boss/Msg/Manifestation.hpp"
+#include"Boss/Msg/Option.hpp"
 #include"Boss/log.hpp"
 #include"Ev/Io.hpp"
 #include"Ev/yield.hpp"
@@ -17,6 +20,45 @@ void Env::start() {
 		     >([this](Msg::Init const& init) {
 		rpc = &init.rpc;
 		return Ev::lift();
+	});
+	bus.subscribe<Msg::Manifestation
+		     >([this](Msg::Manifestation const& _) {
+		return bus.raise(Msg::ManifestOption{
+			"clboss-swap-claim-depth", Msg::OptionType_Int,
+			Json::Out::direct(std::int64_t(default_claim_depth)),
+			"How many confirmations the lockup transaction of "
+			"a swap must have in this node's own chain before "
+			"CLBOSS claims it, which reveals the preimage.  "
+			"From 1 to 10; the default is 3."
+		});
+	});
+	bus.subscribe<Msg::Option
+		     >([this](Msg::Option const& o) {
+		if (o.name != "clboss-swap-claim-depth")
+			return Ev::lift();
+		auto v = double(default_claim_depth);
+		if (o.value.is_number())
+			v = double(o.value);
+		if ( !o.value.is_number()
+		  || v != double(std::int64_t(v))
+		  || v < double(min_claim_depth)
+		  || v > double(max_claim_depth)
+		   )
+			return Boss::log( bus, Warn
+					, "BoltzSwapper: "
+					  "clboss-swap-claim-depth: not a "
+					  "whole number from %u to %u; "
+					  "using %u."
+					, unsigned(min_claim_depth)
+					, unsigned(max_claim_depth)
+					, unsigned(default_claim_depth)
+					);
+		claim_depth = std::uint32_t(v);
+		return Boss::log( bus, Info
+				, "BoltzSwapper: Swaps are claimed once the "
+				  "lockup has %u confirmations."
+				, unsigned(claim_depth)
+				);
 	});
 }
 
